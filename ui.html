@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="initial-scale=1, width=device-width">
+  <title>ECP Billing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #000;
+      background: #f5f5f5;
+    }
+
+    /* Header / Resident Info */
+    .resident-header {
+      background: #fff;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .resident-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #bdbdbd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .resident-details h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: #000;
+    }
+    .resident-details p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #555;
+    }
+    .balance-section {
+      text-align: right;
+    }
+    .balance-section .label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      margin: 0 0 2px;
+    }
+    .balance-section .amount {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+      color: #000;
+    }
+
+    /* Tabs */
+    .tabs {
+      background: #fff;
+      display: flex;
+      border-bottom: 2px solid #e0e0e0;
+      padding: 0 32px;
+    }
+    .tab {
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #555;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: inherit;
+      position: relative;
+    }
+    .tab.active {
+      color: #0b124b;
+      font-weight: 700;
+    }
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #0b124b;
+    }
+
+    /* Content area */
+    .content {
+      background: #fff;
+      margin: 24px 32px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      padding: 24px;
+    }
+
+    /* Charges header row */
+    .charges-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .charges-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .charges-title-row h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .filter-icon {
+      color: #0b124b;
+      cursor: pointer;
+    }
+    .search-input {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      width: 220px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: #0b124b;
+    }
+
+    /* Filters row */
+    .filters-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .filter-controls {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .filter-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .filter-select, .filter-date {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      height: 36px;
+      outline: none;
+    }
+    .filter-select:focus, .filter-date:focus {
+      border-color: #0b124b;
+    }
+    .filter-date {
+      width: 150px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: #0b124b;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-primary:hover {
+      background: #1a237e;
+    }
+
+    /* Table */
+    .charges-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .charges-table thead th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #333;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #e0e0e0;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    .charges-table thead th .sort-arrow {
+      display: inline-block;
+      margin-left: 2px;
+      font-size: 16px;
+      vertical-align: middle;
+      color: #888;
+    }
+    .charges-table thead th.col-actions {
+      width: 36px;
+      cursor: default;
+    }
+    .charges-table tbody td {
+      padding: 12px 12px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+      color: #333;
+      vertical-align: middle;
+    }
+    .charges-table tbody tr:hover {
+      background: #fafafa;
+    }
+    .charges-table .col-amount {
+      text-align: right;
+    }
+    .charges-table thead .col-amount {
+      text-align: right;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: #555;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 50%;
+    }
+    .icon-btn:hover {
+      background: #f0f0f0;
+    }
+    .recurring-icon {
+      color: #555;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 12px 8px;
+      gap: 16px;
+      font-size: 13px;
+      color: #555;
+    }
+    .pagination select {
+      border: none;
+      font-size: 13px;
+      font-family: inherit;
+      color: #333;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+    }
+    .pagination .nav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: #bbb;
+      display: inline-flex;
+      align-items: center;
+    }
+    .pagination .nav-btn:disabled {
+      color: #ddd;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <!-- Resident Header -->
+  <div class="resident-header">
+    <div class="resident-info">
+      <div class="avatar">SA</div>
+      <div class="resident-details">
+        <h1>Sebastian Alexander</h1>
+        <p>Move In Date 02/01/2026</p>
+        <p>Payor Type: Unknown</p>
+      </div>
+    </div>
+    <div class="balance-section">
+      <p class="label">Current Balance</p>
+      <p class="amount">$1,351.62</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active">Charges</button>
+    <button class="tab">Invoices</button>
+    <button class="tab">Security Deposits</button>
+    <button class="tab">Ledger</button>
+    <button class="tab">Activity Log</button>
+    <button class="tab">Preferences</button>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- Charges header -->
+    <div class="charges-header">
+      <div class="charges-title-row">
+        <h3>Charges</h3>
+        <svg class="filter-icon" width="20" height="20" viewBox="0 0 24 24" fill="#0b124b">
+          <path d="M4.25 5.61C6.27 8.2 10 13 10 13v6c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-6s3.72-4.8 5.74-7.39c.51-.66.04-1.61-.79-1.61H5.04c-.83 0-1.3.95-.79 1.61"/>
+        </svg>
+      </div>
+      <input type="text" class="search-input" placeholder="Search">
+    </div>
+
+    <!-- Filters row -->
+    <div class="filters-row">
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label>Date Range</label>
+          <select class="filter-select">
+            <option>This Month</option>
+            <option>Last Month</option>
+            <option>This Year</option>
+            <option>Custom</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Start Date</label>
+          <input type="text" class="filter-date" value="04/01/2026" placeholder="MM/DD/YYYY">
+        </div>
+        <div class="filter-group">
+          <label>End Date</label>
+          <input type="text" class="filter-date" value="04/30/2026" placeholder="MM/DD/YYYY">
+        </div>
+      </div>
+      <div class="action-buttons">
+        <button class="btn-primary">Add New</button>
+        <button class="btn-primary">Import</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <table class="charges-table">
+      <thead>
+        <tr>
+          <th class="col-actions"></th>
+          <th class="col-actions"></th>
+          <th>Date <span class="sort-arrow">&#9662;</span></th>
+          <th>Title <span class="sort-arrow">&#9662;</span></th>
+          <th>Category <span class="sort-arrow">&#9662;</span></th>
+          <th>Billing Contact <span class="sort-arrow">&#9662;</span></th>
+          <th>Invoice <span class="sort-arrow">&#9662;</span></th>
+          <th class="col-amount">Amount <span class="sort-arrow">&#9662;</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <button class="icon-btn" title="Edit">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/>
+              </svg>
+            </button>
+          </td>
+          <td>
+            <button class="icon-btn" title="Delete">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/>
+              </svg>
+            </button>
+          </td>
+          <td>04/01/2026&nbsp;-&nbsp;04/30/2026</td>
+          <td>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <svg class="recurring-icon" width="18" height="18" viewBox="0 0 24 24" fill="#555">
+                <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6m6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26"/>
+              </svg>
+              Level 1
+            </span>
+          </td>
+          <td>Care Rate</td>
+          <td>Alexander, Sebastian</td>
+          <td>Unassociated</td>
+          <td class="col-amount">$1,000.00</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <span>Rows per page:</span>
+      <select>
+        <option>25</option>
+        <option>50</option>
+        <option>100</option>
+      </select>
+      <span>1&ndash;1 of 1</span>
+      <button class="nav-btn" disabled title="Go to previous page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M15.41 16.09l-4.58-4.59 4.58-4.59L14 5.5l-6 6 6 6z"/>
+        </svg>
+      </button>
+      <button class="nav-btn" disabled title="Go to next page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8.59 16.34l4.58-4.59-4.58-4.59L10 5.75l6 6-6 6z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</body>
+</html>
