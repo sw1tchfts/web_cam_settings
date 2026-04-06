@@ -1,0 +1,11 @@
+{
+  "brightness": 0,
+  "contrast": 1.0,
+  "saturation": 1.0,
+  "hue_shift": 0,
+  "gamma": 1.0,
+  "white_balance": 6500,
+  "r_gain": 1.0,
+  "g_gain": 1.0,
+  "b_gain": 1.0
+}
